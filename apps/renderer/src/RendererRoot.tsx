@@ -1,10 +1,14 @@
 import { useMemo } from "react";
+import type { CSSProperties } from "react";
 import { LayerHost } from "./LayerHost";
 import { sortedLayers, useChannelState, useConnectionStatus } from "./hooks";
 
 export interface RendererRootProps {
   channelId: string;
 }
+
+// `--hydra-scale` is a custom property, not a known CSSProperties key.
+type StyleWithCustomProps = CSSProperties & { "--hydra-scale"?: string };
 
 export function RendererRoot({ channelId }: RendererRootProps) {
   const state = useChannelState(channelId);
@@ -15,16 +19,14 @@ export function RendererRoot({ channelId }: RendererRootProps) {
   const showSafeArea = params.get("safe") === "1";
   const scale = params.get("scale");
 
+  const style: StyleWithCustomProps = {
+    backgroundColor: transparent ? "transparent" : "#000",
+    // Design doc §10: resolution-independent sizing hook for templates that want it.
+    "--hydra-scale": scale ?? "min(calc(100vw / 1920), calc(100vh / 1080))",
+  };
+
   return (
-    <div
-      className="fixed inset-0 overflow-hidden"
-      style={{
-        backgroundColor: transparent ? "transparent" : "#000",
-        // Design doc §10: resolution-independent sizing hook for templates that want it.
-        // biome-ignore lint/suspicious/noExplicitAny: CSS custom property
-        ["--hydra-scale" as any]: scale ?? "min(calc(100vw / 1920), calc(100vh / 1080))",
-      }}
-    >
+    <div className="fixed inset-0 overflow-hidden" style={style}>
       {sortedLayers(state).map(([layer, layerState]) => (
         <LayerHost key={layerState.runId} layer={layer} layerState={layerState} channelId={channelId} />
       ))}

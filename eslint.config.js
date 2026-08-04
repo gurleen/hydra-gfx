@@ -1,9 +1,17 @@
 // @ts-check
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/node_modules/**", "**/src-tauri/target/**"] },
   ...tseslint.configs.recommended,
+  {
+    files: ["apps/control/src/**/*.tsx", "apps/renderer/src/**/*.tsx"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      "react-hooks/exhaustive-deps": "warn",
+    },
+  },
   {
     // Boundary rule: the server may only see template *manifests* (schemas/
     // metadata), never template *components* — React must not leak into the
@@ -13,16 +21,25 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [
+          // `paths` matches the import specifier exactly — unlike `patterns` (gitignore-style
+          // prefix matching via the `ignore` package), it won't also block the *allowed*
+          // "@hydra/templates/registry.manifests" and "**/manifest" subpaths.
+          paths: [
             {
-              group: [
-                "@hydra/templates",
-                "@hydra/templates/registry.client",
-                "@hydra/templates/*/component",
-                "@hydra/templates/*/control",
-              ],
+              name: "@hydra/templates",
               message:
                 "apps/server may only import template manifests (@hydra/templates/registry.manifests or **/manifest), never components. See design doc §6.1.",
+            },
+            {
+              name: "@hydra/templates/registry.client",
+              message:
+                "apps/server may only import template manifests (@hydra/templates/registry.manifests or **/manifest), never components. See design doc §6.1.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@hydra/templates/*/component", "@hydra/templates/*/control"],
+              message: "apps/server may only import template manifests, never components. See design doc §6.1.",
             },
             { group: ["react", "react-dom", "react/*", "react-dom/*"], message: "No React in the server bundle." },
           ],

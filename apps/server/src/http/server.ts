@@ -8,7 +8,6 @@ import type { ServerConfig } from "../config";
 import type { RpcContext } from "../rpc/context";
 import { router } from "../rpc/router";
 import { serveStaticApp } from "./static";
-import type { Hub } from "../ws/hub";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -16,11 +15,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-export function buildFetchHandler(
-  config: ServerConfig,
-  makeContext: () => RpcContext,
-  hub: Hub,
-): (req: Request) => Promise<Response> {
+export function buildFetchHandler(config: ServerConfig, makeContext: () => RpcContext): (req: Request) => Promise<Response> {
   const rpcHandler = new RPCHandler(router);
   const openApiHandler = new OpenAPIHandler(router, {
     plugins: [new ZodSmartCoercionPlugin()],

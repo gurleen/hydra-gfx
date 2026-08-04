@@ -70,7 +70,7 @@ function FieldRow({
         </div>
         <div className="flex flex-col gap-2">
           {field.itemFields.map((rowFields, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: list is positionally ordered, not identity-stable
+            // Index is fine here: this list is positionally ordered, not identity-stable.
             <div key={index} className="flex items-start gap-2 rounded-md border border-hydra-border p-2">
               <div className="flex-1 flex flex-col gap-2">
                 {rowFields.map((rf) => (

@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "@hydra/config/tailwind-theme.css";
 
+/* Tailwind's auto content-detection only walks this app's own directory —
+   it won't follow workspace symlinks out to sibling packages, so classes
+   from @hydra/ui, @hydra/autoform, and template custom controls
+   (packages/templates) go un-scanned unless named explicitly here. */
+@source "../../../packages/ui/src";
+@source "../../../packages/autoform/src";
+@source "../../../packages/templates/src";
+
 html,
 body,
 #root {

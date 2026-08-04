@@ -22,7 +22,9 @@ async function main() {
   const feedsRepo = new FeedsRepo(db);
 
   // Hub and engine reference each other only through the `publish` callbacks
-  // wired up below, so construction order doesn't matter beyond that.
+  // wired up below, so construction order doesn't matter beyond that. `hub`
+  // is assigned once, but only after the closures below are created.
+  // eslint-disable-next-line prefer-const
   let hub!: Hub;
   const engine = new PlayoutEngine(channelsRepo, (channelId, state) => hub.broadcastChannelState(channelId, state));
   const feeds = new FeedsService(feedsRepo, (feedId, data, rev) => hub.broadcastFeed(feedId, data, rev));
@@ -32,7 +34,7 @@ async function main() {
   await feeds.bootstrap();
 
   const makeContext = (): RpcContext => ({ library, engine, feeds, hub, config, startedAt });
-  const fetchHandler = buildFetchHandler(config, makeContext, hub);
+  const fetchHandler = buildFetchHandler(config, makeContext);
 
   const server = Bun.serve({
     port: config.port,

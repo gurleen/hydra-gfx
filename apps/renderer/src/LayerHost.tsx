@@ -37,7 +37,7 @@ export function LayerHost({ channelId, layer, layerState }: LayerHostProps) {
       >
         <ChannelMetaProvider value={{ channelId: channelId as ChannelId, layer, runId: layerState.runId as RunId }}>
           <DataFeedProvider value={dataFeedContextValue}>
-            {/* biome-ignore lint/suspicious/noExplicitAny: props are validated server-side against the template's own schema */}
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- props are validated server-side against the template's own schema */}
             <Component {...(layerState.props as any)} />
           </DataFeedProvider>
         </ChannelMetaProvider>

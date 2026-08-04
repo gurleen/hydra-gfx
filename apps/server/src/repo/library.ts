@@ -47,8 +47,11 @@ function rowToItem(row: {
 
 async function nextSort(db: Kysely<Database>, table: "folders" | "rundowns" | "rundown_items", scopeCol: string, scopeVal: string | null): Promise<number> {
   let query = db.selectFrom(table).select((eb) => eb.fn.max("sort").as("maxSort"));
-  // biome-ignore lint/suspicious/noExplicitAny: scopeCol varies by table
+  // Kysely's column typing is per-table; this helper spans three tables with a
+  // runtime-chosen column name, so it steps outside the typed query builder here.
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   query = scopeVal === null ? (query as any).where(scopeCol, "is", null) : (query as any).where(scopeCol, "=", scopeVal);
+  /* eslint-enable @typescript-eslint/no-explicit-any */
   const row = await query.executeTakeFirst();
   const max = (row as { maxSort: number | null } | undefined)?.maxSort;
   return (max ?? 0) + 1;
