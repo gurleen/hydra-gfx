@@ -115,6 +115,7 @@ const systemInfo = os.system.info.handler(({ context }) => ({
   port: context.config.port,
   lanUrls: listLanAddresses().map((addr) => `http://${addr}:${context.config.port}`),
 }));
+const systemConnections = os.system.connections.handler(({ context }) => context.hub.listConnections());
 
 export const router = os.router({
   library: {
@@ -145,5 +146,5 @@ export const router = os.router({
     channels: { list: channelsList, ensure: channelsEnsure },
   },
   data: { publish: dataPublish, get: dataGet, list: dataList },
-  system: { health: systemHealth, info: systemInfo },
+  system: { health: systemHealth, info: systemInfo, connections: systemConnections },
 });

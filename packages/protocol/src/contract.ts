@@ -116,6 +116,15 @@ const systemInfo = oc.route({ method: "GET", path: "/system/info" }).output(
     lanUrls: z.array(z.string()),
   }),
 );
+const ConnectionSummary = z.object({
+  clientId: z.string(),
+  role: z.string(),
+  name: z.string().optional(),
+  subscriptions: z.array(z.string()),
+});
+// Cheap operational confidence that the output is actually being watched —
+// backs the control panel's status strip (design doc §9/§13).
+const systemConnections = oc.route({ method: "GET", path: "/system/connections" }).output(z.array(ConnectionSummary));
 
 export const contract = {
   library: {
@@ -164,5 +173,6 @@ export const contract = {
   system: {
     health: systemHealth,
     info: systemInfo,
+    connections: systemConnections,
   },
 };
