@@ -1,0 +1,15 @@
+{
+  "name": "@hydra/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:sidecar": "bun scripts/build-sidecar.ts",
+    "dev": "bun run build:sidecar && tauri dev",
+    "build": "bun run build:sidecar && tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.4"
+  }
+}
