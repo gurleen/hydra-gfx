@@ -17,4 +17,5 @@ export const manifest = defineManifest({
   defaultLayer: 20,
   outTimeoutMs: 500,
   previews: [{ name: "Default", props: { text: "LIVE" } }],
+  hasCustomControl: true,
 });

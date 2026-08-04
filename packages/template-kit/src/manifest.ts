@@ -13,6 +13,8 @@ export interface ManifestInput<Schema extends z.ZodObject> {
   /** If set, the renderer flips phase in→on after this many ms without waiting on the template. */
   inDurationMs?: number;
   previews: Array<{ name: string; props: z.input<Schema> }>;
+  /** Declarative only — whether index.ts binds a `control` component. The manifest never imports it (§6.1). */
+  hasCustomControl?: boolean;
 }
 
 export interface Manifest<Schema extends z.ZodObject = z.ZodObject> {
@@ -24,6 +26,7 @@ export interface Manifest<Schema extends z.ZodObject = z.ZodObject> {
   outTimeoutMs: number;
   inDurationMs: number | null;
   previews: Array<{ name: string; props: z.input<Schema> }>;
+  hasCustomControl: boolean;
 }
 
 /**
@@ -54,13 +57,14 @@ export function defineManifest<Schema extends z.ZodObject>(input: ManifestInput<
     outTimeoutMs: input.outTimeoutMs,
     inDurationMs: input.inDurationMs ?? null,
     previews: input.previews,
+    hasCustomControl: input.hasCustomControl ?? false,
   };
 }
 
 /** `z.output<manifest["schema"]>` — a template author never writes a prop type by hand. */
 export type PropsOf<M extends { schema: z.ZodObject }> = z.output<M["schema"]>;
 
-export function toTemplateMeta(manifest: Manifest, hasCustomControl: boolean): TemplateMeta {
+export function toTemplateMeta(manifest: Manifest): TemplateMeta {
   return {
     id: manifest.id,
     name: manifest.name,
@@ -70,6 +74,6 @@ export function toTemplateMeta(manifest: Manifest, hasCustomControl: boolean): T
     inDurationMs: manifest.inDurationMs,
     propsSchema: z.toJSONSchema(manifest.schema, { io: "input" }),
     previews: manifest.previews.map((p) => ({ name: p.name, props: p.props as Record<string, unknown> })),
-    hasCustomControl,
+    hasCustomControl: manifest.hasCustomControl,
   };
 }
