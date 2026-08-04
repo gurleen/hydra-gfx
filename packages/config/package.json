@@ -1,0 +1,10 @@
+{
+  "name": "@hydra/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tailwind-preset": "./tailwind-preset.ts",
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@hydra/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./domain/*": "./src/domain/*.ts",
+    "./ws": "./src/ws.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b --pretty"
+  },
+  "dependencies": {
+    "zod": "^4.4.3",
+    "@orpc/contract": "^1.14.14"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "hydra-gfx",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/server dev",
+    "build": "bun run --filter='./apps/*' --filter='./packages/*' build",
+    "typecheck": "bun run --filter='./apps/*' --filter='./packages/*' typecheck",
+    "server": "bun run --cwd apps/server dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "eslint": "^9.39.1"
+  }
+}
