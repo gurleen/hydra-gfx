@@ -10,6 +10,21 @@
         "typescript-eslint": "^8.46.4",
       },
     },
+    "packages/autoform": {
+      "name": "@hydra/autoform",
+      "version": "0.1.0",
+      "dependencies": {
+        "@hydra/ui": "workspace:*",
+        "zod": "^4.4.3",
+      },
+      "devDependencies": {
+        "@types/react": "^19.2.11",
+        "typescript": "^5.9.3",
+      },
+      "peerDependencies": {
+        "react": "^19.2.8",
+      },
+    },
     "packages/config": {
       "name": "@hydra/config",
       "version": "0.1.0",
@@ -30,6 +45,24 @@
       "version": "0.1.0",
       "dependencies": {
         "@hydra/protocol": "workspace:*",
+        "zod": "^4.4.3",
+      },
+      "devDependencies": {
+        "@types/react": "^19.2.11",
+        "typescript": "^5.9.3",
+      },
+      "peerDependencies": {
+        "react": "^19.2.8",
+      },
+    },
+    "packages/templates": {
+      "name": "@hydra/templates",
+      "version": "0.1.0",
+      "dependencies": {
+        "@hydra/autoform": "workspace:*",
+        "@hydra/protocol": "workspace:*",
+        "@hydra/template-kit": "workspace:*",
+        "@hydra/ui": "workspace:*",
         "zod": "^4.4.3",
       },
       "devDependencies": {
@@ -86,11 +119,15 @@
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
 
+    "@hydra/autoform": ["@hydra/autoform@workspace:packages/autoform"],
+
     "@hydra/config": ["@hydra/config@workspace:packages/config"],
 
     "@hydra/protocol": ["@hydra/protocol@workspace:packages/protocol"],
 
     "@hydra/template-kit": ["@hydra/template-kit@workspace:packages/template-kit"],
+
+    "@hydra/templates": ["@hydra/templates@workspace:packages/templates"],
 
     "@hydra/ui": ["@hydra/ui@workspace:packages/ui"],
 

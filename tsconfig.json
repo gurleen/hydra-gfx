@@ -4,6 +4,7 @@
     { "path": "packages/protocol" },
     { "path": "packages/template-kit" },
     { "path": "packages/ui" },
+    { "path": "packages/autoform" },
     { "path": "packages/templates" },
     { "path": "apps/server" },
     { "path": "apps/renderer" },

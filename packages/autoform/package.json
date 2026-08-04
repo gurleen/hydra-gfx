@@ -1,0 +1,24 @@
+{
+  "name": "@hydra/autoform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./generate": "./src/generate.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b --pretty"
+  },
+  "dependencies": {
+    "@hydra/ui": "workspace:*",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.11",
+    "typescript": "^5.9.3"
+  }
+}

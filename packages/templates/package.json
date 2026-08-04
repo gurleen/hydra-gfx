@@ -1,0 +1,30 @@
+{
+  "name": "@hydra/templates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/registry.client.ts",
+    "./registry.client": "./src/registry.client.ts",
+    "./registry.manifests": "./src/registry.manifests.ts",
+    "./lower-third/manifest": "./src/lower-third/manifest.ts",
+    "./bug/manifest": "./src/bug/manifest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b --pretty"
+  },
+  "dependencies": {
+    "@hydra/protocol": "workspace:*",
+    "@hydra/template-kit": "workspace:*",
+    "@hydra/autoform": "workspace:*",
+    "@hydra/ui": "workspace:*",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.11",
+    "typescript": "^5.9.3"
+  }
+}
