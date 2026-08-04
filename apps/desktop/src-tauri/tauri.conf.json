@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Hydra/GFX",
+  "productName": "Hydra-GFX",
   "version": "0.1.0",
   "identifier": "dev.hydra.gfx",
   "build": {
