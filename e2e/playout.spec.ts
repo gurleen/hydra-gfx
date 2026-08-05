@@ -103,9 +103,32 @@ test("STOP animates the graphic out and clears the layer", async ({ control, ren
 
   await stopButton(control).click();
 
-  await expect(renderer.getByText("TO BE STOPPED")).toBeHidden({ timeout: 3000 });
+  // Graceful out with a live renderer: exit animation runs (~500ms) and the
+  // renderer signals outComplete, so the layer is removed well under the 1500ms
+  // outTimeoutMs force-remove fallback. If this ever regresses to the force
+  // path the layer would linger the full timeout and this assertion fails.
+  await expect(renderer.locator("[data-phase]")).toHaveCount(0, { timeout: 1000 });
+  await expect(renderer.getByText("TO BE STOPPED")).toHaveCount(0);
   await expect(rowByName(control, item)).not.toContainText("AIR");
   // Not on air anymore → STOP is disabled.
+  await expect(stopButton(control)).toBeDisabled();
+});
+
+test("STOP with no renderer connected removes the layer immediately", async ({ control }) => {
+  // No `renderer` fixture: nothing is watching program, so there's nobody to
+  // run the exit animation or signal outComplete. The server should remove the
+  // layer right away instead of parking it in `out` for outTimeoutMs.
+  const { rundown, item } = await seedItem(`Item-${uid()}`, "NO RENDERER STOP");
+  await openItem(control, rundown, item);
+
+  await take(control);
+  await expect(control.getByText("ON AIR", { exact: true })).toBeVisible();
+
+  await stopButton(control).click();
+
+  // Removed immediately (≪ 1500ms outTimeoutMs) → on-air badge clears fast.
+  await expect(control.getByText("ON AIR", { exact: true })).toHaveCount(0, { timeout: 1000 });
+  await expect(rowByName(control, item)).not.toContainText("AIR");
   await expect(stopButton(control)).toBeDisabled();
 });
 
