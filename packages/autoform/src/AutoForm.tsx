@@ -1,4 +1,4 @@
-import { Button, ColorInput, Input, NumberInput, Select, SegmentedControl, Slider, Textarea, Toggle } from "@hydra/ui";
+import { Button, ColorInput, Input, NumberInput, Select, SegmentedControl, Slider, Switch, Textarea } from "@hydra/ui";
 import { z } from "zod";
 import type { FieldDescriptor } from "./generate";
 import { generateFieldTree, setAtPath } from "./generate";
@@ -11,6 +11,13 @@ export interface AutoFormProps {
   omit?: string[];
 }
 
+const labelStyle = {
+  fontSize: "var(--fs-10)",
+  color: "var(--fg-2)",
+  letterSpacing: "var(--label-tracking)",
+  textTransform: "uppercase" as const,
+};
+
 export function AutoForm({ schema, value, onChange, omit }: AutoFormProps) {
   const fields = generateFieldTree(schema, value).filter((f) => !omit?.includes(f.key));
 
@@ -19,7 +26,7 @@ export function AutoForm({ schema, value, onChange, omit }: AutoFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-5)" }}>
       {fields.map((field) => (
         <FieldRow key={field.path.join(".")} field={field} onChange={handleFieldChange} />
       ))}
@@ -36,9 +43,9 @@ function FieldRow({
 }) {
   if (field.kind === "group") {
     return (
-      <fieldset className="rounded-md border border-hydra-border p-2.5">
-        <legend className="px-1 text-xs font-semibold text-hydra-muted">{field.label}</legend>
-        <div className="flex flex-col gap-3">
+      <fieldset style={{ border: "1px solid var(--line-1)", borderRadius: "var(--radius-1)", padding: "var(--sp-4)" }}>
+        <legend style={{ padding: "0 4px", ...labelStyle }}>{field.label}</legend>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-5)" }}>
           {field.fields.map((child) => (
             <FieldRow key={child.path.join(".")} field={child} onChange={onChange} />
           ))}
@@ -49,41 +56,44 @@ function FieldRow({
 
   if (field.kind === "boolean") {
     return (
-      <label className="flex items-center justify-between gap-2 text-sm text-hydra-text">
-        <span>{field.label}</span>
-        <Toggle checked={field.value} onChange={(v) => onChange(field.path, v)} />
-      </label>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--sp-4)" }}>
+        <span style={labelStyle}>{field.label}</span>
+        <Switch checked={field.value} onChange={(v) => onChange(field.path, v)} />
+      </div>
     );
   }
 
   if (field.kind === "array") {
     return (
       <div>
-        <div className="mb-1 flex items-center justify-between">
-          <span className="text-sm text-hydra-text">{field.label}</span>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--sp-2)" }}>
+          <span style={labelStyle}>{field.label}</span>
           <Button
             size="sm"
+            label="+ ADD"
             onClick={() => onChange(field.path, [...field.value, field.itemFields.length === 0 ? "" : cloneShapeOf(field)])}
-          >
-            + Add
-          </Button>
+          />
         </div>
-        <div className="flex flex-col gap-2">
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
           {field.itemFields.map((rowFields, index) => (
             // Index is fine here: this list is positionally ordered, not identity-stable.
-            <div key={index} className="flex items-start gap-2 rounded-md border border-hydra-border p-2">
-              <div className="flex-1 flex flex-col gap-2">
+            <div
+              key={index}
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "var(--sp-3)",
+                border: "1px solid var(--line-1)",
+                borderRadius: "var(--radius-1)",
+                padding: "var(--sp-3)",
+              }}
+            >
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "var(--sp-3)" }}>
                 {rowFields.map((rf) => (
                   <FieldRow key={rf.path.join(".")} field={rf} onChange={onChange} />
                 ))}
               </div>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => onChange(field.path, field.value.filter((_, i) => i !== index))}
-              >
-                ✕
-              </Button>
+              <Button size="sm" label="✕" onClick={() => onChange(field.path, field.value.filter((_, i) => i !== index))} />
             </div>
           ))}
         </div>
@@ -92,8 +102,8 @@ function FieldRow({
   }
 
   return (
-    <label className="flex flex-col gap-1 text-sm text-hydra-text">
-      <span>{field.label}</span>
+    <label style={{ display: "flex", flexDirection: "column", gap: "var(--sp-2)" }}>
+      <span style={labelStyle}>{field.label}</span>
       <FieldControl field={field} onChange={onChange} />
     </label>
   );
@@ -144,7 +154,7 @@ function FieldControl({
     case "json":
       return (
         <Textarea
-          className="font-mono text-xs"
+          style={{ fontSize: "var(--fs-10)" }}
           defaultValue={JSON.stringify(field.value, null, 2)}
           onBlur={(e) => {
             try {

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { cn } from "./cn";
 
 export interface TreeNode {
   id: string;
@@ -15,10 +14,9 @@ export interface TreeProps {
   selectedId?: string | null;
   onSelect?: (node: TreeNode) => void;
   defaultExpandedIds?: string[];
-  className?: string;
 }
 
-export function Tree({ nodes, selectedId, onSelect, defaultExpandedIds, className }: TreeProps) {
+export function Tree({ nodes, selectedId, onSelect, defaultExpandedIds }: TreeProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set(defaultExpandedIds));
 
   function toggle(id: string) {
@@ -44,24 +42,37 @@ export function Tree({ nodes, selectedId, onSelect, defaultExpandedIds, classNam
             if (hasChildren) toggle(node.id);
             onSelect?.(node);
           }}
-          style={{ paddingLeft: `${depth * 14 + 6}px` }}
-          className={cn(
-            "flex cursor-pointer items-center gap-1.5 rounded py-1 pr-2 text-sm hover:bg-white/5",
-            isSelected && "bg-hydra-accent/20 text-hydra-text",
-          )}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            height: "var(--row-h)",
+            paddingLeft: depth * 14 + 6,
+            paddingRight: 8,
+            fontSize: "var(--fs-11)",
+            fontFamily: "var(--font-mono)",
+            cursor: "pointer",
+            borderRadius: "var(--radius-1)",
+            background: isSelected ? "var(--info-bg)" : "transparent",
+            color: isSelected ? "var(--accent-hi)" : "var(--fg-1)",
+            boxShadow: isSelected ? "inset 2px 0 0 var(--info)" : "none",
+          }}
         >
-          {hasChildren ? (
-            <span
-              className={cn("inline-block w-3 shrink-0 text-hydra-muted transition-transform", isExpanded && "rotate-90")}
-            >
-              ▸
-            </span>
-          ) : (
-            <span className="inline-block w-3 shrink-0" />
-          )}
+          <span
+            style={{
+              display: "inline-block",
+              width: 10,
+              flexShrink: 0,
+              color: "var(--fg-3)",
+              transform: hasChildren && isExpanded ? "rotate(90deg)" : "none",
+              transition: "transform var(--t-fast)",
+            }}
+          >
+            {hasChildren ? "▸" : ""}
+          </span>
           {node.icon}
-          <span className="truncate">{node.label}</span>
-          {node.badge && <span className="ml-auto shrink-0">{node.badge}</span>}
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{node.label}</span>
+          {node.badge && <span style={{ marginLeft: "auto", flexShrink: 0 }}>{node.badge}</span>}
         </div>
         {hasChildren && isExpanded && <div>{node.children?.map((child) => renderNode(child, depth + 1))}</div>}
       </div>
@@ -69,7 +80,7 @@ export function Tree({ nodes, selectedId, onSelect, defaultExpandedIds, classNam
   }
 
   return (
-    <div role="tree" className={cn("select-none", className)}>
+    <div role="tree" style={{ userSelect: "none" }}>
       {nodes.map((n) => renderNode(n, 0))}
     </div>
   );

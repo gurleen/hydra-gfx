@@ -1,5 +1,5 @@
 import type { ChannelState, RundownItem } from "@hydra/protocol";
-import { Button, toast } from "@hydra/ui";
+import { Badge, Button, Panel, toast } from "@hydra/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { orpc } from "../api/client";
@@ -82,17 +82,13 @@ export function RundownPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, selection, programState]);
 
-  if (!rundownId) {
-    return <div className="flex h-full items-center justify-center text-sm text-hydra-muted">Select a rundown</div>;
-  }
-
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-hydra-border p-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-hydra-muted">Rundown</span>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        {items.map((item, index) => {
+    <Panel title="Rundown" meta={items.length ? `${items.length} ITEMS` : undefined} padded={false} bodyStyle={{ overflowY: "auto" }}>
+      {!rundownId && (
+        <div style={{ padding: "var(--sp-6)", fontSize: "var(--fs-11)", color: "var(--fg-3)" }}>Select a rundown from the library.</div>
+      )}
+      {rundownId &&
+        items.map((item, index) => {
           const isOnAir = onAir.has(item.id);
           const isSelected = selection?.kind === "item" && selection.itemId === item.id;
           const template = templateById.get(item.templateId);
@@ -100,51 +96,71 @@ export function RundownPanel() {
             <div
               key={item.id}
               onClick={() => pickItem(item)}
-              className={`flex cursor-pointer items-center gap-2 border-b border-hydra-border/50 px-3 py-2 text-sm hover:bg-white/5 ${
-                isSelected ? "bg-hydra-accent/15" : ""
-              }`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "var(--sp-3)",
+                minHeight: "var(--row-h)",
+                padding: "var(--sp-2) var(--sp-4)",
+                borderBottom: "1px solid var(--line-1)",
+                cursor: "pointer",
+                background: isSelected ? "var(--info-bg)" : "transparent",
+                boxShadow: isSelected ? "inset 2px 0 0 var(--info)" : "none",
+                fontFamily: "var(--font-mono)",
+              }}
             >
-              <span className="w-4 text-xs text-hydra-muted">{index < 9 ? index + 1 : ""}</span>
-              <span className={`h-2 w-2 shrink-0 rounded-full ${isOnAir ? "bg-hydra-accent" : "bg-hydra-border"}`} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate">{item.name}</div>
-                <div className="text-xs text-hydra-muted">{template?.manifest.name ?? item.templateId}</div>
+              <span style={{ width: 14, flexShrink: 0, fontSize: "var(--fs-10)", color: "var(--fg-3)", fontVariantNumeric: "tabular-nums" }}>
+                {index < 9 ? index + 1 : ""}
+              </span>
+              <span
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  background: isOnAir ? "var(--tally-pgm)" : "var(--line-2)",
+                  boxShadow: isOnAir ? "var(--glow-pgm)" : "none",
+                }}
+              />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: "var(--fs-11)", color: "var(--fg-1)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {item.name}
+                </div>
+                <div style={{ fontSize: "var(--fs-10)", color: "var(--fg-3)" }}>{template?.manifest.name ?? item.templateId}</div>
               </div>
-              {isOnAir && <span className="rounded bg-hydra-accent px-1.5 py-0.5 text-[10px] font-bold text-white">AIR</span>}
-              <div className="flex gap-0.5 opacity-0 group-hover:opacity-100">
+              {isOnAir && <Badge kind="pgm" dot label="AIR" />}
+              <div style={{ display: "flex", gap: 2 }}>
                 <Button
                   size="sm"
                   variant="ghost"
+                  label="↑"
                   onClick={(e) => {
                     e.stopPropagation();
                     move(item, -1);
                   }}
-                >
-                  ↑
-                </Button>
+                />
                 <Button
                   size="sm"
                   variant="ghost"
+                  label="↓"
                   onClick={(e) => {
                     e.stopPropagation();
                     move(item, 1);
                   }}
-                >
-                  ↓
-                </Button>
+                />
                 <Button
                   size="sm"
                   variant="ghost"
+                  label="⧉"
                   onClick={(e) => {
                     e.stopPropagation();
                     duplicateItem.mutate({ id: item.id });
                   }}
-                >
-                  ⧉
-                </Button>
+                />
                 <Button
                   size="sm"
                   variant="ghost"
+                  label="✕"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (isOnAir) {
@@ -153,15 +169,16 @@ export function RundownPanel() {
                     }
                     removeItem.mutate({ id: item.id });
                   }}
-                >
-                  ✕
-                </Button>
+                />
               </div>
             </div>
           );
         })}
-        {items.length === 0 && <div className="p-4 text-sm text-hydra-muted">No items yet. Play a template and "save as item".</div>}
-      </div>
-    </div>
+      {rundownId && items.length === 0 && (
+        <div style={{ padding: "var(--sp-6)", fontSize: "var(--fs-11)", color: "var(--fg-3)" }}>
+          No items yet. Play a template and "save as item".
+        </div>
+      )}
+    </Panel>
   );
 }

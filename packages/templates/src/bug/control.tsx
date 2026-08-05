@@ -10,23 +10,31 @@ import { manifest } from "./manifest";
  */
 export function BugControl({ value, onChange, playout }: ControlProps<typeof manifest>) {
   return (
-    <div className="flex flex-col gap-3">
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-5)" }}>
       <AutoForm schema={manifest.schema} value={value} onChange={(next) => onChange(next)} omit={["showClock"]} />
-      <div className="flex items-center justify-between rounded-md border border-hydra-border p-2.5">
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          border: "1px solid var(--line-1)",
+          borderRadius: "var(--radius-1)",
+          padding: "var(--sp-4)",
+        }}
+      >
         <div>
-          <div className="text-sm text-hydra-text">Show clock</div>
-          <div className="text-xs text-hydra-muted">Syncs to the operator machine's local time</div>
+          <div style={{ fontSize: "var(--fs-11)", color: "var(--fg-1)" }}>Show clock</div>
+          <div style={{ fontSize: "var(--fs-10)", color: "var(--fg-3)" }}>Syncs to the operator machine's local time</div>
         </div>
         <Button
           size="sm"
-          variant={value.showClock ? "primary" : "default"}
+          variant={value.showClock ? "accent" : "default"}
+          label={value.showClock ? "CLOCK ON" : "SYNC CLOCK"}
           onClick={() => {
             onChange({ showClock: !value.showClock });
             if (playout.status === "on-air") playout.update();
           }}
-        >
-          {value.showClock ? "Clock on" : "Sync clock"}
-        </Button>
+        />
       </div>
     </div>
   );

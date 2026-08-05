@@ -1,7 +1,7 @@
 import type { ChannelState } from "@hydra/protocol";
 import { AutoForm } from "@hydra/autoform";
 import type { ControlProps } from "@hydra/template-kit";
-import { Button, Input, Toggle, toast } from "@hydra/ui";
+import { Badge, Button, Dialog, Input, Panel, Switch, toast } from "@hydra/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
@@ -13,6 +13,13 @@ import { useChannelState } from "../ws/hooks";
 import { PreviewPane } from "./PreviewPane";
 
 const PREVIEW_DEBOUNCE_MS = 150;
+
+const labelStyle = {
+  fontSize: "var(--fs-10)",
+  color: "var(--fg-2)",
+  letterSpacing: "var(--label-tracking)",
+  textTransform: "uppercase" as const,
+};
 
 /**
  * Ad-hoc plays have no item provenance, so on-air detection for them is a
@@ -38,6 +45,7 @@ export function InspectorPanel() {
   const selectedRundownId = useUiStore((s) => s.selectedRundownId);
 
   const programState = useChannelState("program");
+  const [confirmTake, setConfirmTake] = useState(false);
 
   const play = useMutation(orpc.playout.play.mutationOptions());
   const update = useMutation(orpc.playout.update.mutationOptions());
@@ -95,7 +103,11 @@ export function InspectorPanel() {
   }, [selection?.props]);
 
   if (!selection || !template) {
-    return <div className="flex h-full items-center justify-center text-sm text-hydra-muted">Select an item or a template</div>;
+    return (
+      <Panel title="Inspector">
+        <div style={{ fontSize: "var(--fs-11)", color: "var(--fg-3)" }}>Select an item or a template.</div>
+      </Panel>
+    );
   }
 
   // Rendering "whatever custom control this template registered" generically
@@ -103,11 +115,31 @@ export function InspectorPanel() {
   // control has a different one. Same erasure LayerHost does for `component`.
   const Control = template.control as ComponentType<ControlProps<{ schema: z.ZodObject }>> | undefined;
 
+  function take() {
+    if (!selection) return;
+    play.mutate({
+      channelId: "program",
+      templateId: selection.templateId,
+      props: selection.props,
+      layer,
+      itemId: selection.kind === "item" ? selection.itemId : null,
+    });
+    setConfirmTake(false);
+  }
+
   return (
-    <div className="flex h-full flex-col gap-3 overflow-y-auto p-3">
+    <Panel
+      title="Inspector"
+      meta={selection.kind === "item" ? selection.name : template.manifest.name}
+      actions={<Badge kind={onAirLayer !== undefined ? "pgm" : "neutral"} dot label={onAirLayer !== undefined ? "ON AIR" : "OFF"} />}
+      bodyStyle={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: "var(--sp-5)" }}
+    >
       <PreviewPane channelId={previewChannelId} />
 
-      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Instance name" />
+      <label style={{ display: "flex", flexDirection: "column", gap: "var(--sp-2)" }}>
+        <span style={labelStyle}>Instance name</span>
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Instance name" />
+      </label>
 
       {Control ? (
         <Control
@@ -131,57 +163,48 @@ export function InspectorPanel() {
         <AutoForm schema={template.manifest.schema} value={selection.props} onChange={(next) => patchDraftProps(next)} />
       )}
 
-      <label className="flex items-center justify-between text-sm">
-        <span className="text-hydra-muted">Live edit (push changes while on air)</span>
-        <Toggle checked={liveEdit} onChange={toggleLiveEdit} />
-      </label>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span style={labelStyle}>Live edit (push while on air)</span>
+        <Switch checked={liveEdit} onChange={toggleLiveEdit} />
+      </div>
 
-      <div className="mt-auto flex flex-col gap-2 border-t border-hydra-border pt-3">
+      <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "var(--sp-3)", borderTop: "1px solid var(--line-1)", paddingTop: "var(--sp-4)" }}>
         {selection.kind === "adhoc" && (
           <Button
+            label={selectedRundownId ? "SAVE AS ITEM" : "SAVE AS ITEM (SELECT A RUNDOWN)"}
             disabled={!selectedRundownId}
             onClick={() =>
               selectedRundownId &&
               createItem.mutate({ rundownId: selectedRundownId, templateId: selection.templateId, name, props: selection.props, layerOverride: null })
             }
-          >
-            Save as item {selectedRundownId ? "" : "(select a rundown)"}
-          </Button>
+          />
         )}
         {selection.kind === "item" && name !== selection.name && (
-          <Button variant="ghost" onClick={() => updateItem.mutate({ id: selection.itemId, name })}>
-            Rename item
-          </Button>
+          <Button variant="ghost" label="RENAME ITEM" onClick={() => updateItem.mutate({ id: selection.itemId, name })} />
         )}
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="default" onClick={() => update.mutate({ channelId: previewChannelId, layer, props: selection.props, mode: "replace" })}>
-            Preview
-          </Button>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-2)" }}>
+          <Button label="PREVIEW" onClick={() => update.mutate({ channelId: previewChannelId, layer, props: selection.props, mode: "replace" })} />
+          <Button label="TAKE" variant="take" size="lg" onClick={() => setConfirmTake(true)} />
           <Button
-            variant="primary"
-            onClick={() =>
-              play.mutate({
-                channelId: "program",
-                templateId: selection.templateId,
-                props: selection.props,
-                layer,
-                itemId: selection.kind === "item" ? selection.itemId : null,
-              })
-            }
-          >
-            Take
-          </Button>
-          <Button
+            label="UPDATE"
             disabled={onAirLayer === undefined}
             onClick={() => onAirLayer !== undefined && update.mutate({ channelId: "program", layer: onAirLayer, props: selection.props, mode: "replace" })}
-          >
-            Update
-          </Button>
-          <Button variant="danger" disabled={onAirLayer === undefined} onClick={() => onAirLayer !== undefined && stop.mutate({ channelId: "program", layer: onAirLayer })}>
-            Stop
-          </Button>
+          />
+          <Button label="STOP" disabled={onAirLayer === undefined} onClick={() => onAirLayer !== undefined && stop.mutate({ channelId: "program", layer: onAirLayer })} />
         </div>
       </div>
-    </div>
+
+      {confirmTake && (
+        <Dialog
+          title="TAKE TO AIR?"
+          message={`TAKE "${name}" TO PROGRAM?`}
+          detail={`${template.manifest.name} · LAYER ${layer}`}
+          confirmLabel="TAKE"
+          confirmVariant="take"
+          onConfirm={take}
+          onCancel={() => setConfirmTake(false)}
+        />
+      )}
+    </Panel>
   );
 }

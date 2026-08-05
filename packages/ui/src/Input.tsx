@@ -1,17 +1,48 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { cn } from "./cn";
+import type { CSSProperties, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
-const fieldClasses =
-  "w-full rounded-md border border-hydra-border bg-hydra-bg px-2.5 py-1.5 text-sm text-hydra-text " +
-  "placeholder:text-hydra-muted focus:outline-none focus:ring-1 focus:ring-hydra-accent focus:border-hydra-accent " +
-  "disabled:opacity-40";
+const fieldBase: CSSProperties = {
+  width: "100%",
+  height: "var(--ctl-h)",
+  padding: "0 var(--ctl-pad-x)",
+  background: "var(--surface-input)",
+  color: "var(--fg-1)",
+  border: "1px solid var(--line-2)",
+  borderRadius: "var(--radius-1)",
+  boxShadow: "var(--inset-input)",
+  fontFamily: "var(--font-mono)",
+  fontSize: "var(--fs-11)",
+  outline: "none",
+};
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(fieldClasses, className)} {...rest} />;
+function focusHandlers(el: HTMLElement) {
+  el.style.borderColor = "var(--line-3)";
+  el.style.boxShadow = "var(--inset-input), var(--focus-ring)";
+}
+function blurHandlers(el: HTMLElement) {
+  el.style.borderColor = "var(--line-2)";
+  el.style.boxShadow = "var(--inset-input)";
 }
 
-export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(fieldClasses, "min-h-20 resize-y", className)} {...rest} />;
+export function Input({ style, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      style={{ ...fieldBase, ...style }}
+      onFocus={(e) => focusHandlers(e.currentTarget)}
+      onBlur={(e) => blurHandlers(e.currentTarget)}
+      {...rest}
+    />
+  );
+}
+
+export function Textarea({ style, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      style={{ ...fieldBase, height: "auto", minHeight: 64, padding: "var(--sp-3) var(--ctl-pad-x)", resize: "vertical", ...style }}
+      onFocus={(e) => focusHandlers(e.currentTarget)}
+      onBlur={(e) => blurHandlers(e.currentTarget)}
+      {...rest}
+    />
+  );
 }
 
 export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type"> {
@@ -19,16 +50,18 @@ export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onChange: (value: number) => void;
 }
 
-export function NumberInput({ value, onChange, className, ...rest }: NumberInputProps) {
+export function NumberInput({ value, onChange, style, ...rest }: NumberInputProps) {
   return (
     <input
       type="number"
-      className={cn(fieldClasses, className)}
+      style={{ ...fieldBase, fontVariantNumeric: "tabular-nums", ...style }}
       value={Number.isFinite(value) ? value : ""}
       onChange={(e) => {
         const next = e.target.valueAsNumber;
         onChange(Number.isNaN(next) ? 0 : next);
       }}
+      onFocus={(e) => focusHandlers(e.currentTarget)}
+      onBlur={(e) => blurHandlers(e.currentTarget)}
       {...rest}
     />
   );
@@ -40,12 +73,12 @@ export interface SliderProps {
   max?: number;
   step?: number;
   onChange: (value: number) => void;
-  className?: string;
+  style?: CSSProperties;
 }
 
-export function Slider({ value, min = 0, max = 100, step = 1, onChange, className }: SliderProps) {
+export function Slider({ value, min = 0, max = 100, step = 1, onChange, style }: SliderProps) {
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, ...style }}>
       <input
         type="range"
         min={min}
@@ -53,9 +86,20 @@ export function Slider({ value, min = 0, max = 100, step = 1, onChange, classNam
         step={step}
         value={value}
         onChange={(e) => onChange(e.target.valueAsNumber)}
-        className="w-full accent-hydra-accent"
+        style={{ width: "100%", accentColor: "var(--info)" }}
       />
-      <span className="w-12 shrink-0 text-right text-xs tabular-nums text-hydra-muted">{value}</span>
+      <span
+        style={{
+          width: 48,
+          flexShrink: 0,
+          textAlign: "right",
+          fontSize: "var(--fs-10)",
+          color: "var(--fg-3)",
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {value}
+      </span>
     </div>
   );
 }
@@ -63,19 +107,28 @@ export function Slider({ value, min = 0, max = 100, step = 1, onChange, classNam
 export interface ColorInputProps {
   value: string;
   onChange: (value: string) => void;
-  className?: string;
+  style?: CSSProperties;
 }
 
-export function ColorInput({ value, onChange, className }: ColorInputProps) {
+export function ColorInput({ value, onChange, style }: ColorInputProps) {
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, ...style }}>
       <input
         type="color"
         value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000"}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-8 shrink-0 cursor-pointer rounded border border-hydra-border bg-transparent p-0"
+        style={{
+          height: 28,
+          width: 28,
+          flexShrink: 0,
+          padding: 0,
+          background: "transparent",
+          border: "1px solid var(--line-2)",
+          borderRadius: "var(--radius-1)",
+          cursor: "pointer",
+        }}
       />
-      <Input value={value} onChange={(e) => onChange(e.target.value)} className="font-mono" />
+      <Input value={value} onChange={(e) => onChange(e.target.value)} style={{ fontFamily: "var(--font-mono)" }} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { cn } from "./cn";
+import type { CSSProperties } from "react";
 
 export interface SelectOption {
   value: string;
@@ -9,21 +9,33 @@ export interface SelectProps {
   value: string;
   onChange: (value: string) => void;
   options: SelectOption[];
-  className?: string;
+  label?: string;
+  width?: number;
   disabled?: boolean;
+  style?: CSSProperties;
 }
 
-export function Select({ value, onChange, options, className, disabled }: SelectProps) {
-  return (
+export function Select({ value, onChange, options, label, width, disabled, style }: SelectProps) {
+  const select = (
     <select
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className={cn(
-        "w-full rounded-md border border-hydra-border bg-hydra-bg px-2.5 py-1.5 text-sm text-hydra-text",
-        "focus:outline-none focus:ring-1 focus:ring-hydra-accent focus:border-hydra-accent disabled:opacity-40",
-        className,
-      )}
+      style={{
+        width: width ? `${width}px` : "100%",
+        height: "var(--ctl-h)",
+        padding: "0 var(--ctl-pad-x)",
+        background: "var(--surface-input)",
+        color: "var(--fg-1)",
+        border: "1px solid var(--line-2)",
+        borderRadius: "var(--radius-1)",
+        boxShadow: "var(--inset-input)",
+        fontFamily: "var(--font-mono)",
+        fontSize: "var(--fs-11)",
+        outline: "none",
+        cursor: disabled ? "default" : "pointer",
+        opacity: disabled ? 0.4 : 1,
+      }}
     >
       {options.map((opt) => (
         <option key={opt.value} value={opt.value}>
@@ -32,25 +44,67 @@ export function Select({ value, onChange, options, className, disabled }: Select
       ))}
     </select>
   );
+
+  if (!label) return select;
+
+  return (
+    <label style={{ display: "flex", alignItems: "center", gap: 6, ...style }}>
+      <span
+        style={{
+          fontSize: "var(--fs-10)",
+          color: "var(--fg-2)",
+          letterSpacing: "var(--label-tracking)",
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {label}
+      </span>
+      {select}
+    </label>
+  );
 }
 
-export function SegmentedControl({ value, onChange, options, className, disabled }: SelectProps) {
+export function SegmentedControl({ value, onChange, options, disabled, style }: SelectProps) {
   return (
-    <div className={cn("inline-flex rounded-md border border-hydra-border bg-hydra-bg p-0.5", className)}>
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          disabled={disabled}
-          onClick={() => onChange(opt.value)}
-          className={cn(
-            "rounded px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-40",
-            opt.value === value ? "bg-hydra-accent text-white" : "text-hydra-muted hover:text-hydra-text",
-          )}
-        >
-          {opt.label}
-        </button>
-      ))}
+    <div
+      style={{
+        display: "inline-flex",
+        height: "var(--ctl-h)",
+        padding: 2,
+        background: "var(--surface-input)",
+        border: "1px solid var(--line-2)",
+        borderRadius: "var(--radius-1)",
+        boxShadow: "var(--inset-input)",
+        ...style,
+      }}
+    >
+      {options.map((opt) => {
+        const active = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            disabled={disabled}
+            onClick={() => onChange(opt.value)}
+            style={{
+              padding: "0 10px",
+              borderRadius: "var(--radius-0)",
+              border: "none",
+              fontFamily: "var(--font-mono)",
+              fontSize: "var(--fs-10)",
+              fontWeight: 600,
+              letterSpacing: "var(--label-tracking)",
+              textTransform: "uppercase",
+              cursor: disabled ? "default" : "pointer",
+              background: active ? "var(--info-bg)" : "transparent",
+              color: active ? "var(--accent-hi)" : "var(--fg-3)",
+            }}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

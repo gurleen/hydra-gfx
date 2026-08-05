@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./tailwind-theme.css": "./tailwind-theme.css",
+    "./tokens/index.css": "./tokens/index.css",
     "./tsconfig.base.json": "./tsconfig.base.json"
   }
 }

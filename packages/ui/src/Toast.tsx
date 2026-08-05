@@ -1,6 +1,6 @@
+import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { cn } from "./cn";
 
 export interface ToastItem {
   id: string;
@@ -31,10 +31,10 @@ export function toast(item: Omit<ToastItem, "id">) {
   useToastStore.getState().push(item);
 }
 
-const variantClasses: Record<NonNullable<ToastItem["variant"]>, string> = {
-  info: "border-hydra-border",
-  success: "border-emerald-700",
-  error: "border-red-700",
+const variantStyle: Record<NonNullable<ToastItem["variant"]>, CSSProperties> = {
+  info: { borderColor: "var(--line-2)" },
+  success: { borderColor: "var(--tally-pvw-dim)" },
+  error: { borderColor: "var(--tally-pgm)" },
 };
 
 export function Toaster() {
@@ -42,18 +42,26 @@ export function Toaster() {
   const dismiss = useToastStore((s) => s.dismiss);
 
   return createPortal(
-    <div className="fixed bottom-4 right-4 z-50 flex w-80 flex-col gap-2">
+    <div style={{ position: "fixed", bottom: 12, right: 12, zIndex: 200, display: "flex", flexDirection: "column", gap: 6, width: 300 }}>
       {toasts.map((t) => (
         <div
           key={t.id}
           onClick={() => dismiss(t.id)}
-          className={cn(
-            "cursor-pointer rounded-md border bg-hydra-panel p-3 text-sm shadow-lg",
-            variantClasses[t.variant ?? "info"],
-          )}
+          style={{
+            cursor: "pointer",
+            padding: "var(--sp-4)",
+            background: "var(--grad-panel)",
+            border: "1px solid",
+            borderRadius: "var(--radius-1)",
+            boxShadow: "var(--shadow-overlay)",
+            fontFamily: "var(--font-mono)",
+            ...variantStyle[t.variant ?? "info"],
+          }}
         >
-          <div className="font-medium text-hydra-text">{t.title}</div>
-          {t.description && <div className="mt-0.5 text-xs text-hydra-muted">{t.description}</div>}
+          <div style={{ fontSize: "var(--fs-11)", fontWeight: 600, letterSpacing: "var(--label-tracking)", textTransform: "uppercase", color: "var(--fg-1)" }}>
+            {t.title}
+          </div>
+          {t.description && <div style={{ marginTop: 3, fontSize: "var(--fs-10)", color: "var(--fg-3)" }}>{t.description}</div>}
         </div>
       ))}
     </div>,

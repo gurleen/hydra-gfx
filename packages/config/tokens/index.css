@@ -1,0 +1,20 @@
+/*
+ * HYDRA design system tokens — control-room chrome for Hydra/GFX's operator
+ * surfaces (apps/control). Source: design handoff bundle, integrated
+ * verbatim. Not used by the renderer's broadcast-output canvas (apps/renderer),
+ * which is a separate visual domain driven by each template's own design.
+ *
+ * Order matters: base last (it reads the other tokens).
+ *
+ * `fonts.css` (the Google Fonts @import) is deliberately NOT imported here:
+ * once a bundler concatenates it after other CSS, a nested `@import` is no
+ * longer the first rule in the stylesheet, which is invalid CSS and gets
+ * silently dropped by browsers. Load it as a <link> in the consuming app's
+ * HTML instead (see apps/control/index.html) — kept as its own token file
+ * for fidelity to the source design system, just not wired in through here.
+ */
+@import "./colors.css";
+@import "./typography.css";
+@import "./spacing.css";
+@import "./effects.css";
+@import "./base.css";
