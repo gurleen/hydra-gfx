@@ -35,6 +35,7 @@ export class PlayoutEngine {
   constructor(
     private readonly channelsRepo: ChannelsRepo,
     private readonly publish: (channelId: ChannelId, state: ChannelState) => void,
+    private readonly hasChannelRenderers: (channelId: ChannelId) => boolean,
   ) {}
 
   /** Loads persistent channels + restores the program channel's last snapshot on boot. */
@@ -102,7 +103,7 @@ export class PlayoutEngine {
   async stop(channelId: string, layer: number): Promise<ChannelState> {
     return this.queue.run(channelId, () => {
       const runtime = this.getOrCreate(channelId);
-      const state = runtime.channel.stop(layer);
+      const state = runtime.channel.stop(layer, this.hasChannelRenderers(channelId as ChannelId));
       this.publish(channelId as ChannelId, state);
       this.maybeSnapshot(channelId);
       return state;

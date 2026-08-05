@@ -26,7 +26,11 @@ async function main() {
   // is assigned once, but only after the closures below are created.
   // eslint-disable-next-line prefer-const
   let hub!: Hub;
-  const engine = new PlayoutEngine(channelsRepo, (channelId, state) => hub.broadcastChannelState(channelId, state));
+  const engine = new PlayoutEngine(
+    channelsRepo,
+    (channelId, state) => hub.broadcastChannelState(channelId, state),
+    (channelId) => hub.hasRendererOnChannel(channelId),
+  );
   const feeds = new FeedsService(feedsRepo, (feedId, data, rev) => hub.broadcastFeed(feedId, data, rev));
   hub = new Hub(engine, feeds);
 

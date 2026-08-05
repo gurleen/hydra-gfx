@@ -7,7 +7,15 @@ export function LowerThird({ primary, secondary, accent, align }: PropsOf<typeof
   return (
     <div
       data-phase={phase}
-      onTransitionEnd={(e) => phase === "out" && e.propertyName === "transform" && signalOutComplete()}
+      onTransitionEnd={(e) =>
+        phase === "out" &&
+        // Tailwind v4 animates translate-* via the CSS `translate` property,
+        // not `transform` — accept both so the exit animation always signals
+        // outComplete (otherwise the layer lingers until the server's
+        // outTimeoutMs force-removes it).
+        (e.propertyName === "transform" || e.propertyName === "translate") &&
+        signalOutComplete()
+      }
       className={`absolute bottom-16 transition-transform duration-500
                  data-[phase=in]:animate-slide-up data-[phase=out]:translate-y-[200%]
                  ${align === "center" ? "left-1/2 -translate-x-1/2 text-center" : "left-16"}`}

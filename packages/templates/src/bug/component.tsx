@@ -11,7 +11,7 @@ const cornerClasses = {
 } as const;
 
 export function Bug({ text, corner, opacity, showClock }: PropsOf<typeof manifest>) {
-  const { phase } = useLifecycle();
+  const { phase, signalOutComplete } = useLifecycle();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -23,6 +23,7 @@ export function Bug({ text, corner, opacity, showClock }: PropsOf<typeof manifes
   return (
     <div
       data-phase={phase}
+      onTransitionEnd={(e) => phase === "out" && e.propertyName === "opacity" && signalOutComplete()}
       className={`absolute ${cornerClasses[corner]} flex flex-col items-center gap-0.5
                  rounded-md bg-black/70 px-3 py-1.5 text-white transition-opacity duration-300
                  data-[phase=out]:opacity-0`}

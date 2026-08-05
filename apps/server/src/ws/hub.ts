@@ -44,6 +44,20 @@ export class Hub {
     this.publishToTopic(feedTopic(feedId), { type: "feedData", feedId, data, rev });
   }
 
+  /**
+   * True if at least one renderer-role client is subscribed to this channel —
+   * i.e. something is actually watching it and could run a layer's exit
+   * animation and signal outComplete. Control panels (role `controller`) don't
+   * count: they render nothing.
+   */
+  hasRendererOnChannel(channelId: ChannelId): boolean {
+    const topic = channelTopic(channelId);
+    for (const data of this.connections.values()) {
+      if (data.role === "renderer" && data.subscriptions.has(topic)) return true;
+    }
+    return false;
+  }
+
   private publishToTopic(topic: string, message: ServerMessage): void {
     this.server?.publish(topic, JSON.stringify(message));
   }

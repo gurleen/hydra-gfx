@@ -93,10 +93,19 @@ export class Channel {
     return this.getState();
   }
 
-  stop(layer: number): ChannelState {
+  stop(layer: number, runOutAnimation = true): ChannelState {
     const current = this.layers.get(layer);
     if (!current) throw new Error(`Channel "${this.channelId}" has no run on layer ${layer}`);
     if (current.phase === "out") return this.getState();
+
+    // With no renderer subscribed to this channel there is nobody to run the
+    // exit animation or signal outComplete — remove immediately instead of
+    // parking the layer in `out` for the whole outTimeoutMs. The out-timeout
+    // fallback only exists for a connected-but-wedged renderer (§6.3/§16).
+    if (!runOutAnimation) {
+      this.forceRemove(layer, current.runId);
+      return this.getState();
+    }
 
     this.layers.set(layer, { ...current, phase: "out" });
     this.bump();
