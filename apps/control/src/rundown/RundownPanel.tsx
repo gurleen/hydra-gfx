@@ -95,6 +95,7 @@ export function RundownPanel() {
           return (
             <div
               key={item.id}
+              data-testid="rundown-item"
               onClick={() => pickItem(item)}
               style={{
                 display: "flex",

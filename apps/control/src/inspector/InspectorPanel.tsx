@@ -50,7 +50,19 @@ export function InspectorPanel() {
   const play = useMutation(orpc.playout.play.mutationOptions());
   const update = useMutation(orpc.playout.update.mutationOptions());
   const stop = useMutation(orpc.playout.stop.mutationOptions());
-  const updateItem = useMutation(orpc.library.items.update.mutationOptions());
+  const updateItem = useMutation(
+    orpc.library.items.update.mutationOptions({
+      onSuccess: (updated) => {
+        if (selectedRundownId) {
+          queryClient.invalidateQueries({ queryKey: orpc.library.items.listByRundown.key({ input: { rundownId: selectedRundownId } }) });
+        }
+        // Keep the selection in sync so the inspector meta shows the new name
+        // and further edits target it.
+        select({ kind: "item", itemId: updated.id, rundownId: updated.rundownId, templateId: updated.templateId, name: updated.name, props: updated.props });
+      },
+      onError: (e) => toast({ title: "Couldn't rename item", description: String(e), variant: "error" }),
+    }),
+  );
   const createItem = useMutation(
     orpc.library.items.create.mutationOptions({
       onSuccess: (item) => {

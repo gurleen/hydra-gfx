@@ -41,6 +41,8 @@ export function Dialog({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       onClick={onCancel}
       style={{
         position: "fixed",

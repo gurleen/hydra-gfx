@@ -14,3 +14,7 @@ apps/desktop/src-tauri/binaries/
 .env
 .env.*
 !.env.example
+.e2e-data/
+test-results/
+playwright-report/
+blob-report/
