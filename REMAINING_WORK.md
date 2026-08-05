@@ -17,18 +17,22 @@ operator.
 - **No rename/move/delete/duplicate UI for folders and rundowns.** The
   RPCs exist and work (`library.folders.{rename,move,remove}`,
   `library.rundowns.{rename,move,remove,duplicate}`) but `LibraryPanel`
-  only wires up create — there's no way to rename a folder, delete a
-  rundown, or drag an item between folders from the control panel itself.
-  Item-level CRUD (the actual rundown contents) has full UI; the
-  folder/rundown organizational layer above it doesn't.
+  only wires up create — there's no way to rename a folder or delete a
+  rundown from the control panel itself. Item-level CRUD (the actual rundown
+  contents) has full UI; the folder/rundown rename/delete layer doesn't.
+  (Dragging projects between folders, reordering them, and nesting folders
+  via drag is now wired — that's the missing *organizational-move* half; the
+  rename/delete/duplicate buttons are still absent.)
 - **Reorder renumbers instead of using fractional indexing.** §12 calls
   for `sort REAL` + fractional/midpoint indexing specifically so
   drag-reorder doesn't renumber the whole list. `reorderItems` currently
   just reassigns `1..N` sequentially on every reorder — functionally fine
   today, but loses the point of a `REAL` sort column, and would need
   revisiting if reordering becomes concurrent or drag-and-drop.
-- **No drag-and-drop reordering.** The rundown has ↑/↓ buttons; there's no
-  actual drag interaction, which "drag-reorder" in §12 implies.
+- **Drag-and-drop in the library tree.** Projects (rundowns) can be dragged
+  to reorder, moved into folders, and folders nested, all persisting via the
+  `library.{rundowns,folders}.reorder` RPCs. Item-level ↑/↓ buttons remain
+  for within-rundown reordering.
 - **Keyboard shortcuts are partial.** §13 specifies number keys select,
   `Enter` = take, `Backspace` = stop, `Esc` = clear channel (with
   confirm). Only number-key-select and `Backspace` = stop are wired.

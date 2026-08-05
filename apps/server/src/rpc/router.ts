@@ -19,6 +19,9 @@ const foldersRemove = os.library.folders.remove.handler(async ({ input, context 
   await context.library.removeFolder(input.id);
   return { ok: true };
 });
+const foldersReorder = os.library.folders.reorder.handler(({ input, context }) =>
+  context.library.reorderFolders(input.parentId, input.orderedIds),
+);
 
 // ---------------------------------------------------------------------------
 // library.rundowns
@@ -37,6 +40,9 @@ const rundownsRemove = os.library.rundowns.remove.handler(async ({ input, contex
 });
 const rundownsDuplicate = os.library.rundowns.duplicate.handler(({ input, context }) =>
   context.library.duplicateRundown(input.id, input.name),
+);
+const rundownsReorder = os.library.rundowns.reorder.handler(({ input, context }) =>
+  context.library.reorderRundowns(input.folderId, input.orderedIds),
 );
 
 // ---------------------------------------------------------------------------
@@ -119,7 +125,7 @@ const systemConnections = os.system.connections.handler(({ context }) => context
 
 export const router = os.router({
   library: {
-    folders: { list: foldersList, create: foldersCreate, rename: foldersRename, move: foldersMove, remove: foldersRemove },
+    folders: { list: foldersList, create: foldersCreate, rename: foldersRename, move: foldersMove, remove: foldersRemove, reorder: foldersReorder },
     rundowns: {
       list: rundownsList,
       create: rundownsCreate,
@@ -127,6 +133,7 @@ export const router = os.router({
       move: rundownsMove,
       remove: rundownsRemove,
       duplicate: rundownsDuplicate,
+      reorder: rundownsReorder,
     },
     items: {
       listByRundown: itemsListByRundown,

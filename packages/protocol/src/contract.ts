@@ -31,6 +31,10 @@ const foldersRemove = oc
   .route({ method: "DELETE", path: "/library/folders/{id}" })
   .input(z.object({ id: FolderId }))
   .output(z.object({ ok: z.boolean() }));
+const foldersReorder = oc
+  .route({ method: "POST", path: "/library/folders/reorder" })
+  .input(z.object({ parentId: FolderId.nullable(), orderedIds: z.array(FolderId) }))
+  .output(z.array(Folder));
 
 // ---------------------------------------------------------------------------
 // library.rundowns
@@ -53,6 +57,10 @@ const rundownsDuplicate = oc
   .route({ method: "POST", path: "/library/rundowns/{id}/duplicate" })
   .input(z.object({ id: RundownId, name: z.string().min(1).optional() }))
   .output(Rundown);
+const rundownsReorder = oc
+  .route({ method: "POST", path: "/library/rundowns/reorder" })
+  .input(z.object({ folderId: FolderId.nullable(), orderedIds: z.array(RundownId) }))
+  .output(z.array(Rundown));
 
 // ---------------------------------------------------------------------------
 // library.items
@@ -134,6 +142,7 @@ export const contract = {
       rename: foldersRename,
       move: foldersMove,
       remove: foldersRemove,
+      reorder: foldersReorder,
     },
     rundowns: {
       list: rundownsList,
@@ -142,6 +151,7 @@ export const contract = {
       move: rundownsMove,
       remove: rundownsRemove,
       duplicate: rundownsDuplicate,
+      reorder: rundownsReorder,
     },
     items: {
       listByRundown: itemsListByRundown,

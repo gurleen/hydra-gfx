@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "../api/client";
 import { useUiStore } from "../store/uiStore";
 import { defaultPropsFor, templates } from "../templates";
-import { buildLibraryTree } from "./tree";
+import { buildLibraryTree, resolveLibraryDrop } from "./tree";
 
 export function LibraryPanel() {
   const queryClient = useQueryClient();
@@ -36,6 +36,25 @@ export function LibraryPanel() {
       onError: (e) => toast({ title: "Couldn't create rundown", description: String(e), variant: "error" }),
     }),
   );
+  const reorderRundowns = useMutation(
+    orpc.library.rundowns.reorder.mutationOptions({
+      onSuccess: invalidateLibrary,
+      onError: (e) => toast({ title: "Couldn't reorder rundowns", description: String(e), variant: "error" }),
+    }),
+  );
+  const reorderFolders = useMutation(
+    orpc.library.folders.reorder.mutationOptions({
+      onSuccess: invalidateLibrary,
+      onError: (e) => toast({ title: "Couldn't move folder", description: String(e), variant: "error" }),
+    }),
+  );
+
+  const handleDrop = (args: { sourceId: string; targetId: string; position: "before" | "after" | "inside" }) => {
+    const resolution = resolveLibraryDrop(foldersQuery.data ?? [], rundownsQuery.data ?? [], args);
+    if (!resolution) return;
+    if (resolution.kind === "reorderRundowns") reorderRundowns.mutate({ folderId: resolution.parentId, orderedIds: resolution.orderedIds });
+    else reorderFolders.mutate({ parentId: resolution.parentId, orderedIds: resolution.orderedIds });
+  };
 
   const nodes = buildLibraryTree(foldersQuery.data ?? [], rundownsQuery.data ?? []);
   const selectedId = selectedRundownId ? `rundown:${selectedRundownId}` : selectedFolderId ? `folder:${selectedFolderId}` : null;
@@ -61,6 +80,8 @@ export function LibraryPanel() {
             if (node.id.startsWith("rundown:")) setSelectedRundown(node.id.slice("rundown:".length));
             else setSelectedFolder(node.id.slice("folder:".length));
           }}
+          draggable
+          onDrop={handleDrop}
         />
       </Panel>
       <Panel title="Templates" style={{ flexShrink: 0 }}>

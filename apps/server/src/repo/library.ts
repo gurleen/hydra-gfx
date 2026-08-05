@@ -87,6 +87,52 @@ export class LibraryRepo {
     return rowToFolder(row);
   }
 
+  /**
+   * Removes a folder from any folder — including itself or one of its own
+   * descendants — so a parent can never end up nested under its child.
+   */
+  private async isDescendantOf(
+    db: Kysely<Database>,
+    maybeDescendant: string | null,
+    ancestorId: string,
+  ): Promise<boolean> {
+    const seen = new Set<string>();
+    let cur = maybeDescendant;
+    while (cur != null) {
+      if (seen.has(cur)) throw new Error("folder tree contains a cycle");
+      seen.add(cur);
+      if (cur === ancestorId) return true;
+      const row = await db.selectFrom("folders").select("parent_id").where("id", "=", cur).executeTakeFirst();
+      cur = row?.parent_id ?? null;
+    }
+    return false;
+  }
+
+  async reorderFolders(parentId: string | null, orderedIds: string[]): Promise<Folder[]> {
+    await this.db.transaction().execute(async (trx) => {
+      // A folder may not end up nested under itself or a descendant of itself.
+      if (parentId != null) {
+        for (const id of orderedIds) {
+          if (await this.isDescendantOf(trx, parentId, id)) {
+            const row = await trx.selectFrom("folders").select("name").where("id", "=", id).executeTakeFirst();
+            throw new Error(`cannot nest folder "${row?.name}" under one of its own folders`);
+          }
+        }
+      }
+      for (let i = 0; i < orderedIds.length; i++) {
+        await trx
+          .updateTable("folders")
+          .set({ parent_id: parentId, sort: i + 1 })
+          .where("id", "=", orderedIds[i] as string)
+          .execute();
+      }
+    });
+    let q = this.db.selectFrom("folders").selectAll().orderBy("sort");
+    q = parentId === null ? q.where("parent_id", "is", null) : q.where("parent_id", "=", parentId);
+    const rows = await q.execute();
+    return rows.map(rowToFolder);
+  }
+
   async removeFolder(id: string): Promise<void> {
     await this.db.deleteFrom("folders").where("id", "=", id).execute();
   }
@@ -124,6 +170,22 @@ export class LibraryRepo {
       .execute();
     const row = await this.db.selectFrom("rundowns").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
     return rowToRundown(row);
+  }
+
+  async reorderRundowns(folderId: string | null, orderedIds: string[]): Promise<Rundown[]> {
+    await this.db.transaction().execute(async (trx) => {
+      for (let i = 0; i < orderedIds.length; i++) {
+        await trx
+          .updateTable("rundowns")
+          .set({ folder_id: folderId, sort: i + 1, updated_at: Date.now() })
+          .where("id", "=", orderedIds[i] as string)
+          .execute();
+      }
+    });
+    let q = this.db.selectFrom("rundowns").selectAll().orderBy("sort");
+    q = folderId === null ? q.where("folder_id", "is", null) : q.where("folder_id", "=", folderId);
+    const rows = await q.execute();
+    return rows.map(rowToRundown);
   }
 
   async removeRundown(id: string): Promise<void> {
